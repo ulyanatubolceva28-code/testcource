@@ -234,8 +234,12 @@ def title_page(doc, meta):
     for _ in range(5):
         line("", size=12)
     line(meta.get("work_type", "ОТЧЁТ"), size=16, bold=True, space_after=6)
-    line(f"по практической работе № {meta.get('work_no', '')}", size=14, space_after=6)
-    line(f"«{meta.get('title', '')}»", size=14, bold=True, space_after=6)
+    label = meta.get("work_label") or f"по практической работе № {meta.get('work_no', '')}"
+    line(label, size=14, space_after=6)
+    title_text = meta.get("title", "")
+    if "«" not in title_text:
+        title_text = f"«{title_text}»"
+    line(title_text, size=14, bold=True, space_after=6)
     if meta.get("discipline"):
         line(f"по дисциплине «{meta['discipline']}»", size=14)
     for _ in range(5):
