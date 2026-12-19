@@ -1,0 +1,164 @@
+===== УПРАЖНЕНИЕ 1. Создание репозитория и ветви main =====
+$ git init -b main
+Initialized empty Git repository in /tmp/space-demo/.git/
+
+$ git config user.name "Студент"
+
+$ git config user.email "student@example.ru"
+
+$ git config core.quotepath false
+
+$ git add .
+
+$ git commit -m "Добавление файлов проекта Space (README, план, скрипт)"
+[main (root-commit) ac18af5] Добавление файлов проекта Space (README, план, скрипт)
+ 3 files changed, 36 insertions(+)
+ create mode 100644 README.md
+ create mode 100644 project-plan.txt
+ create mode 100644 src/check_password.py
+
+$ git log --oneline --decorate
+ac18af5 (HEAD -> main) Добавление файлов проекта Space (README, план, скрипт)
+
+===== УПРАЖНЕНИЕ 2. Вторая ветвь проекта =====
+$ git switch -c VtorayaVetv
+Switched to a new branch 'VtorayaVetv'
+
+$ git add .
+
+$ git commit -m "Вторая ветвь: добавлены схема ветвей и отчёт по лабораторной работе"
+[VtorayaVetv 9a36885] Вторая ветвь: добавлены схема ветвей и отчёт по лабораторной работе
+ 2 files changed, 3 insertions(+)
+ create mode 100644 docs/otchet_lab1.md
+ create mode 100644 docs/shema_vetvey.png
+
+$ git log --oneline -2
+9a36885 Вторая ветвь: добавлены схема ветвей и отчёт по лабораторной работе
+ac18af5 Добавление файлов проекта Space (README, план, скрипт)
+
+===== УПРАЖНЕНИЕ 3. Третья ветвь проекта =====
+$ git switch main
+Switched to branch 'main'
+
+$ git switch -c TretyaVetv
+Switched to a new branch 'TretyaVetv'
+
+$ git add .
+
+$ git commit -m "Третья ветвь: добавлен текстовый файл о назначении СКВ"
+[TretyaVetv fcbf574] Третья ветвь: добавлен текстовый файл о назначении СКВ
+ 1 file changed, 3 insertions(+)
+ create mode 100644 Назначение_СКВ.txt
+
+===== УПРАЖНЕНИЕ 4. Слияние ветвей (аналог pull request) =====
+$ git switch main
+Switched to branch 'main'
+
+$ git merge --no-ff TretyaVetv -m "Merge pull request #1 from TretyaVetv"
+Merge made by the 'ort' strategy.
+ Назначение_СКВ.txt | 3 +++
+ 1 file changed, 3 insertions(+)
+ create mode 100644 Назначение_СКВ.txt
+
+$ git merge --no-ff VtorayaVetv -m "Merge pull request #2 from VtorayaVetv"
+Merge made by the 'ort' strategy.
+ docs/otchet_lab1.md   |   3 +++
+ docs/shema_vetvey.png | Bin 0 -> 70 bytes
+ 2 files changed, 3 insertions(+)
+ create mode 100644 docs/otchet_lab1.md
+ create mode 100644 docs/shema_vetvey.png
+
+$ git log --graph --oneline --all --decorate
+*   9fd7e26 (HEAD -> main) Merge pull request #2 from VtorayaVetv
+|\  
+| * 9a36885 (VtorayaVetv) Вторая ветвь: добавлены схема ветвей и отчёт по лабораторной работе
+* |   250181e Merge pull request #1 from TretyaVetv
+|\ \  
+| |/  
+|/|   
+| * fcbf574 (TretyaVetv) Третья ветвь: добавлен текстовый файл о назначении СКВ
+|/  
+* ac18af5 Добавление файлов проекта Space (README, план, скрипт)
+
+$ git branch -vv
+  TretyaVetv  fcbf574 Третья ветвь: добавлен текстовый файл о назначении СКВ
+  VtorayaVetv 9a36885 Вторая ветвь: добавлены схема ветвей и отчёт по лабораторной работе
+* main        9fd7e26 Merge pull request #2 from VtorayaVetv
+
+$ git -c core.quotepath=false ls-tree -r --name-only main
+README.md
+docs/otchet_lab1.md
+docs/shema_vetvey.png
+project-plan.txt
+src/check_password.py
+Назначение_СКВ.txt
+
+$ git -c core.quotepath=false ls-tree -r --name-only VtorayaVetv
+README.md
+docs/otchet_lab1.md
+docs/shema_vetvey.png
+project-plan.txt
+src/check_password.py
+
+===== УПРАЖНЕНИЕ 5. Форк внешнего репозитория =====
+$ git clone https://github.com/octocat/Hello-World.git upstream
+Cloning into 'upstream'...
+
+$ git init --bare my-fork.git
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: is subject to change. To configure the initial branch name to use in all
+hint: of your new repositories, which will suppress this warning, call:
+hint: 
+hint: 	git config --global init.defaultBranch <name>
+hint: 
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint: 
+hint: 	git branch -m <name>
+Initialized empty Git repository in /tmp/fork-demo/my-fork.git/
+
+$ git remote add fork ../my-fork.git
+
+$ git push --mirror fork
+To ../my-fork.git
+ * [new branch]      master -> master
+ * [new reference]   origin/HEAD -> origin/HEAD
+ * [new reference]   origin/master -> origin/master
+ * [new reference]   origin/octocat-patch-1 -> origin/octocat-patch-1
+ * [new reference]   origin/test -> origin/test
+
+$ git --git-dir=../my-fork.git log --oneline -3
+7fd1a60 Merge pull request #6 from Spaceghost/patch-1
+7629413 New line at end of file. --Signed off by Spaceghost
+553c207 first commit
+
+$ git clone my-fork.git Hello-World
+Cloning into 'Hello-World'...
+done.
+
+$ git remote -v
+origin	/tmp/fork-demo/my-fork.git (fetch)
+origin	/tmp/fork-demo/my-fork.git (push)
+
+$ git log --oneline -1
+7fd1a60 Merge pull request #6 from Spaceghost/patch-1
+
+===== Экспорт истории: git-бандл со всеми ветвями =====
+$ git bundle create space-demo.bundle --all
+
+$ git bundle verify space-demo.bundle
+space-demo.bundle is okay
+The bundle contains these 4 refs:
+fcbf57457a4fd1066c840b7f50702fba935132fc refs/heads/TretyaVetv
+9a36885e0bd721901801f82993d49e3c42191e9a refs/heads/VtorayaVetv
+9fd7e267d5dc874867c3f1fa933dd62181bac987 refs/heads/main
+9fd7e267d5dc874867c3f1fa933dd62181bac987 HEAD
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1
+
+$ git bundle list-heads space-demo.bundle
+fcbf57457a4fd1066c840b7f50702fba935132fc refs/heads/TretyaVetv
+9a36885e0bd721901801f82993d49e3c42191e9a refs/heads/VtorayaVetv
+9fd7e267d5dc874867c3f1fa933dd62181bac987 refs/heads/main
+9fd7e267d5dc874867c3f1fa933dd62181bac987 HEAD
+

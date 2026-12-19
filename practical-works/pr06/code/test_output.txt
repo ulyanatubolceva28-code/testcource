@@ -1,0 +1,16 @@
+=== 1. Запуск уязвимой реализации ===
+Обычный запрос:     [(1, 'ivanov@example.ru', 'user')]
+Инъекция ' OR '1'='1: [(1, 'ivanov@example.ru', 'user'), (2, 'petrova@example.ru', 'manager'), (3, 'admin@example.ru', 'admin')]
+
+=== 2. pytest: исправленная реализация (user_search_fixed.py) ===
+......                                                                   [100%]
+6 passed in 0.01s
+
+=== 3. pytest: уязвимая реализация (user_search_vulnerable.py) ===
+test_user_search.py:75: AssertionError
+=========================== short test summary info ============================
+FAILED test_user_search.py::test_email_is_case_insensitive_and_trimmed - asse...
+FAILED test_user_search.py::test_sql_injection_does_not_leak_rows[' OR '1'='1]
+FAILED test_user_search.py::test_sql_injection_does_not_leak_rows[admin@example.ru' --]
+FAILED test_user_search.py::test_sql_injection_does_not_leak_rows[nonexistent@example.ru' UNION SELECT id, email, role FROM users --]
+4 failed, 2 passed in 0.03s
